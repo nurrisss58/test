@@ -1,0 +1,4089 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Software Design &amp; Architecture — Quiz (285 questions)</title>
+  <style>
+    :root {
+      --bg: #241432;
+      --card: #321f43;
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f5f2f8;
+      --muted: #b7aac7;
+      --accent: #c8a8f8;
+      --accent-dark: #1d0f2b;
+      --green-bg: #1e7f4b;
+      --green-border: #4ade80;
+      --red-bg: #9b2c3b;
+      --red-border: #ffffff;
+    }
+
+    body[data-theme="ocean"] {
+      --bg: #101f2d;
+      --card: #192d40;
+      --accent: #7dd3fc;
+      --accent-dark: #0c1926;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #141418;
+      --card: #1f1f26;
+      --accent: #a78bfa;
+      --accent-dark: #141418;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .top-meta {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+
+    .outline-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .outline-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .card {
+      margin-top: 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+    }
+
+    .card h2 {
+      font-size: 22px;
+      margin-bottom: 22px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 16px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select option {
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-size: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--border);
+      background: rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .check-row input:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .check-row input:checked::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .menu-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .menu-actions .outline-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 18px;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .question-text {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .hint {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease, border-color 0.15s ease, background 0.2s ease;
+    }
+
+    .option:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .option.color-0 { background: #5e439c; }
+    .option.color-1 { background: #246f8c; }
+    .option.color-2 { background: #b06d1f; }
+    .option.color-3 { background: #9b3d64; }
+
+    .option .indicator {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: #0d0a12;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .option.single .indicator {
+      border-radius: 50%;
+    }
+
+    .option.selected {
+      border-color: #ffffff;
+    }
+
+    .option.selected .indicator {
+      background: #7c5fd6;
+      border-color: #d8c8ff;
+    }
+
+    .option.selected .indicator::after {
+      content: "✓";
+      color: #ffffff;
+    }
+
+    .option.correct {
+      background: var(--green-bg) !important;
+      border-color: var(--green-border) !important;
+      opacity: 1 !important;
+    }
+
+    .option.wrong {
+      background: var(--red-bg) !important;
+      border-color: var(--red-border) !important;
+      opacity: 1 !important;
+    }
+
+    .option.dimmed {
+      opacity: 0.4;
+    }
+
+    .feedback {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+
+    .feedback.ok { color: #4ade80; }
+    .feedback.bad { color: #fda4af; }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body data-theme="purple">
+  <div class="container">
+    <div class="top-meta" id="totalLabel">285 QUESTIONS</div>
+    <h1 id="quizTitle">Software Design &amp; Architecture</h1>
+    <button class="outline-btn" id="themeBtn">Сменить тему</button>
+
+    <!-- MENU SCREEN -->
+    <div class="card" id="menuScreen">
+      <h2>Готов к тесту?</h2>
+
+      <div class="row">
+        <label for="countSelect">Количество вопросов:</label>
+        <select id="countSelect"></select>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="shuffleQuestions" checked />
+        <span>Перемешать вопросы</span>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" id="shuffleOptions" checked />
+        <span>Перемешать ответы</span>
+      </label>
+
+      <div class="menu-actions">
+        <button class="primary-btn" id="startBtn">Начать тест</button>
+        <button class="outline-btn hidden" id="resumeBtn">Продолжить сохранённый тест</button>
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div class="card hidden" id="quizScreen">
+      <div class="quiz-top">
+        <div id="statusText">Вопрос 1 из 285 · Верно: 0</div>
+        <button class="outline-btn" id="backToMenuBtn" style="padding: 8px 14px; font-size: 14px;">В меню</button>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+
+      <div class="question-text" id="questionText"></div>
+      <div class="hint" id="hintText"></div>
+
+      <div class="options" id="optionsBox"></div>
+
+      <div class="feedback hidden" id="feedbackText"></div>
+
+      <button class="primary-btn" id="submitBtn">Подтвердить</button>
+      <button class="primary-btn hidden" id="nextBtn">Далее</button>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="card hidden" id="resultScreen">
+      <h2>Тест завершён!</h2>
+      <p style="font-size: 18px; margin-bottom: 10px;" id="resultScore"></p>
+      <p style="color: var(--muted); margin-bottom: 22px;" id="resultPercent"></p>
+      <button class="primary-btn" id="restartBtn">В меню</button>
+    </div>
+  </div>
+
+  <script>
+    const QUIZ_TITLE = "Software Design & Architecture";
+    const STORAGE_KEY = "sda_quiz_saved_state_285_v1";
+
+    const QUESTIONS = [
+  {
+    "q": "When is a design pattern most appropriate?",
+    "options": [
+      "When addressing a recurring design problem",
+      "When every problem is unique",
+      "When avoiding design decisions",
+      "When replacing all testing"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which statement describes the Singleton pattern?",
+    "options": [
+      "It adds behavior through wrappers",
+      "It restricts a class to one instance and provides an access point to it",
+      "It broadcasts events to subscribers",
+      "It creates families of related objects"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What does it mean to \"let the subclass decide\" in the Factory Method Pattern?",
+    "options": [
+      "The subclass decides which object to create, but calls a method that is defined in the superclass to instantiate the class.",
+      "The superclass decides which specific class should be created.",
+      "The subclass defines the methods for concrete instantiation. As such, the type of object is determined by which subclass is instantiated.",
+      "The subclass will pass a parameter into a factory that determines which object is instantiated."
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is the creation of an object from a class called?",
+    "options": [
+      "Decomposition",
+      "Instantiation",
+      "Generalization",
+      "Aggregation"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What is the main purpose of a Facade?",
+    "options": [
+      "Replace every subsystem class",
+      "Provide a simplified interface to a subsystem",
+      "Guarantee higher throughput",
+      "Create a new instance for every request"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which structure is a natural fit for Composite?",
+    "options": [
+      "A flat network connection",
+      "A directory tree containing files and subdirectories",
+      "A single integer counter",
+      "A standalone password validator"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which Proxy variant delays creation of an expensive object until it is needed?",
+    "options": [
+      "Virtual proxy",
+      "Protection proxy",
+      "Adapter",
+      "Remote proxy"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "How does Decorator add responsibilities to an object?",
+    "options": [
+      "By replacing its interface with an incompatible one",
+      "By modifying its source code for every new feature",
+      "By wrapping it in an object implementing the same component interface",
+      "By creating a single global instance"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which two roles form the core of Composite?",
+    "options": [
+      "Leaf and Composite",
+      "Subject and Observer",
+      "Invoker and Command",
+      "Sender and Receiver"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which constructor visibility helps prevent external construction of a Java Singleton?",
+    "options": [
+      "private",
+      "package-private",
+      "protected",
+      "public"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which situation fits Chain of Responsibility?",
+    "options": [
+      "A request can be passed along a sequence of potential handlers",
+      "A single instance must be globally accessible",
+      "An object must be copied",
+      "Every subscriber must receive the same notification"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What is a benefit of representing states as separate objects?",
+    "options": [
+      "State-specific behavior can be localized in state classes",
+      "All state transitions become impossible",
+      "The context no longer needs any state",
+      "Every state must share identical behavior"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What does Command encapsulate as an object?",
+    "options": [
+      "A network address",
+      "A request to perform an operation",
+      "A collection of unrelated interfaces",
+      "A hierarchy of files"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What operation allows a subject to register an Observer?",
+    "options": [
+      "Instantiate a facade",
+      "Override a constructor",
+      "Serialize a command",
+      "Subscribe or attach"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "When are you most likely to need a Mediator pattern?",
+    "options": [
+      "When your class is sending a request that might be handled by one of several handlers.",
+      "When you are coordinating the activities of a set of related classes.",
+      "When you have two classes with different interfaces that you must connect.",
+      "When you want to de-couple a class that is requesting a service from one that is providing it."
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Marlon is coding part of the software that follows a similar sequence of steps. Depending on the type of object, these steps will be implemented in slightly different ways, but their order is always the same. Which design pattern could Marlon use?",
+    "options": [
+      "State pattern.",
+      "Mediator pattern.",
+      "Template Method pattern.",
+      "Command pattern."
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What are the important roles in the Command Pattern?",
+    "options": [
+      "Command, Queue, Receiver.",
+      "Command, Receiver, Invoker.",
+      "Sender, Receiver, Invoker.",
+      "Delegate, Command, Requester."
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "In Mediator, how should colleague objects coordinate with one another?",
+    "options": [
+      "Through the mediator rather than direct many-to-many dependencies",
+      "Through a shared superclass constructor only",
+      "Through a single global primitive variable",
+      "Through independent file copies"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "You have a security system class, and it has 3 modes: normal, lockdown, and open. Which pattern would you use to model the behaviour in these different modes?",
+    "options": [
+      "Observer.",
+      "Template.",
+      "Mediator.",
+      "State."
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "One of your classes represents a mailbox, while another is the owner of the mailbox. The person would like to know when new mail arrives. Which design pattern will you probably use?",
+    "options": [
+      "Mediator.",
+      "Observer.",
+      "Command.",
+      "State."
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which statement expresses the Open/Closed Principle?",
+    "options": [
+      "Closed for both extension and modification",
+      "Open for modification, closed for extension",
+      "Open for extension, closed for modification",
+      "Open only for maintenance"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which design technique allows a client to receive an abstraction implementation from outside?",
+    "options": [
+      "Data duplication",
+      "Dependency injection",
+      "Method overloading",
+      "Static binding only"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "How can Comments be considered a code smell?",
+    "options": [
+      "Excessive commenting can be a coverup for bad code.",
+      "They can’t! Comments help clarify code.",
+      "Too many comments make the files too large to compile.",
+      "When a comment is used to explain the rationale behind a design decision."
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What is the primitive obsession code smell about?",
+    "options": [
+      "Code that contains many low-level objects, without using OO principles like aggregation or inheritance.",
+      "Using many different primitive types instead of settling on a few that together capture that appropriate level of detail for your system.",
+      "Overuse of primitive data types like int, long, float.",
+      "Using key-value pairs instead of abstract data types."
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "You have a class that you keep adding to. Whenever you add new functionality, it just seems like the most natural place to put it, but it is starting to become a problem! Which code smell is this?",
+    "options": [
+      "Large Class.",
+      "Divergent Change.",
+      "Speculative generality.",
+      "Long Method."
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What is a message chain in object-oriented code?",
+    "options": [
+      "A class with no methods",
+      "A loop over primitive values",
+      "A sequence of calls that navigates through several objects",
+      "A single local variable assignment"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Joseph was developing a class for his smartphone poker game, and decided that one day he would like to be able to change the picture on the backs of the cards, so he created a Deck superclass. Since his app does not have that feature yet, Deck has only one subclass, RegularDeck. What code smell is this?",
+    "options": [
+      "Divergent Change.",
+      "Speculative Generality.",
+      "Refused Bequest.",
+      "Primitive Obsession."
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What distinguishes an object from its class?",
+    "options": [
+      "An object is an instance of the class",
+      "An object cannot have state",
+      "A class is an instance of an object",
+      "An object defines all classes"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which creational pattern produces families of related objects without specifying concrete classes?",
+    "options": [
+      "Proxy",
+      "Observer",
+      "Factory Method",
+      "Abstract Factory"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which pattern builds a complex object step by step?",
+    "options": [
+      "Mediator",
+      "Builder",
+      "Decorator",
+      "Observer"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A client expects a Payment interface but a third-party library exposes an incompatible interface. Which pattern fits?",
+    "options": [
+      "Decorator",
+      "Proxy",
+      "Facade",
+      "Adapter"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What is the defining purpose of a Proxy?",
+    "options": [
+      "Compose a tree of objects",
+      "Convert an incompatible interface",
+      "Define an algorithm skeleton",
+      "Control access to another object"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "In Chain of Responsibility, what happens when a handler cannot handle a request?",
+    "options": [
+      "It can forward the request to the next handler",
+      "It always deletes the request",
+      "It changes the request into a class",
+      "It must create a Singleton"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "In Template Method, where is the invariant sequence of algorithm steps defined?",
+    "options": [
+      "In the database schema",
+      "In the superclass template method",
+      "In the observer notification list",
+      "In each unrelated client"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which feature is naturally supported by storing executed Command objects?",
+    "options": [
+      "Tree traversal only",
+      "Automatic interface conversion",
+      "Undo history",
+      "Class inheritance"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which code smell may become a problem with the Mediator design pattern?",
+    "options": [
+      "Refused Bequest.",
+      "Large Class.",
+      "Speculative Generality.",
+      "Inappropriate Intimacy."
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "In the State pattern, what does the context delegate state-specific behavior to?",
+    "options": [
+      "A static database table",
+      "An unrelated observer",
+      "The current state object",
+      "A global factory only"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which of these methods is found in a typical Observer class?",
+    "options": [
+      "notify().",
+      "getState().",
+      "addObserver().",
+      "update()."
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "In the Mediator Pattern, which pattern is often used to make sure the Mediator always receives the information it needs from its collaborators?",
+    "options": [
+      "Chain of Responsibility.",
+      "Template Method.",
+      "Observer.",
+      "Command."
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "In an observer-based MVC implementation, which component observes model changes to refresh the display?",
+    "options": [
+      "Controller",
+      "View",
+      "Deployment node",
+      "Database driver"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A stable class needs a new behavior without changing its existing implementation. Which approach supports OCP?",
+    "options": [
+      "Add an implementation of an existing extension interface",
+      "Rewrite every existing method",
+      "Duplicate the entire application",
+      "Remove all abstractions"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Under Dependency Inversion, what should both high-level and low-level modules depend on?",
+    "options": [
+      "Concrete low-level modules only",
+      "Global variables",
+      "Abstractions",
+      "User interface widgets"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "A search algorithm must be interchangeable at runtime. Which pattern directly supports this?",
+    "options": [
+      "Composite",
+      "Facade",
+      "Singleton",
+      "Strategy"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which object-oriented design principle do Long Message Chains, a code smell, usually violate?",
+    "options": [
+      "Open/Closed Principle.",
+      "Principle of Least Knowledge / Law of Demeter.",
+      "Separation of Concerns.",
+      "Cohesion."
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What are the components of the MVC pattern?",
+    "options": [
+      "Model, View, Controller.",
+      "Model, Vision, Command.",
+      "Model, View, Command.",
+      "Member, Vision, Controller."
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What does the Single Responsibility Principle mean?",
+    "options": [
+      "A module should have one reason to change",
+      "A module must contain only one method",
+      "A module must have no dependencies",
+      "A module must be a Singleton"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "A printer-only device is forced to implement scan and fax methods. Which principle is violated?",
+    "options": [
+      "Interface Segregation Principle",
+      "Law of Demeter",
+      "Don't Repeat Yourself",
+      "Open/Closed Principle"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which Java declaration defines an interface named Payment?",
+    "options": [
+      "class interface Payment {}",
+      "implements Payment {}",
+      "interface Payment {}",
+      "new interface Payment {}"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which Java keyword prevents a class from being subclassed?",
+    "options": [
+      "private",
+      "final",
+      "static",
+      "volatile"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which quality makes a design easier to change and repair over time?",
+    "options": [
+      "Code duplication",
+      "Maintainability",
+      "Uncontrolled dependencies",
+      "Tight coupling"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which pair describes two levels of software design?",
+    "options": [
+      "Testing and monitoring",
+      "Coding and billing",
+      "Conceptual design and technical design",
+      "Compilation and deployment"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "You are writing out a CRC card for a bank machine component. Under which section should you put \"Track Cash Remaining\"?",
+    "options": [
+      "Responsibility",
+      "Class",
+      "Risk",
+      "Collaborator"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which artifact can illustrate a proposed user interface before implementation?",
+    "options": [
+      "Runtime stack trace",
+      "Executable binary",
+      "Compiled bytecode",
+      "Mockup"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "When during the design process are you likely to produce CRC cards the most?",
+    "options": [
+      "technical design",
+      "after releasing the software",
+      "customer meetings",
+      "conceptual design"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which requirement is non-functional?",
+    "options": [
+      "The system must respond within two seconds under specified load",
+      "The user can add an item to a cart",
+      "The user can reset a password",
+      "The administrator can create an account"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which classification is used in boundary-control-entity modeling?",
+    "options": [
+      "Class, package, artifact",
+      "Client, server, network",
+      "Pipe, filter, event",
+      "Boundary, control, entity"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which object category handles interactions with external actors in boundary-control-entity modeling?",
+    "options": [
+      "Control",
+      "Entity",
+      "Boundary",
+      "Repository"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "A Professor class sends requests to a Course object. On a CRC card for Professor, where is Course recorded?",
+    "options": [
+      "Responsibilities",
+      "Collaborators",
+      "Risk",
+      "Class name"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What is a requirement of this form called? \"As a ____, I want to ____, so that ____\".",
+    "options": [
+      "conceptual mockup",
+      "entity abstraction",
+      "key concept",
+      "user story"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What does the class name on a CRC card identify?",
+    "options": [
+      "The class whose responsibilities and collaborators are being modeled",
+      "The current user account",
+      "The deployment environment",
+      "The project deadline"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What is a design tradeoff?",
+    "options": [
+      "A compiled artifact",
+      "A decision balancing competing design goals",
+      "A mandatory inheritance relationship",
+      "A syntax error"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Some of the earliest computing languages supported:",
+    "options": [
+      "main program and subroutines",
+      "abstract data types",
+      "objects and classes",
+      "local variables"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which OOP mechanism allows a call through a common interface to execute different implementations?",
+    "options": [
+      "Polymorphism",
+      "Marshalling",
+      "Deployment",
+      "Polling"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which Java keyword declares that a class implements an interface?",
+    "options": [
+      "extends",
+      "interfaceof",
+      "implements",
+      "inherits"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which form of dependency exposes a module to another module's internal data representation?",
+    "options": [
+      "Content coupling",
+      "Independent deployment",
+      "High cohesion",
+      "No coupling"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which is the most desirable?",
+    "options": [
+      "high cohesion, tight coupling",
+      "low cohesion, loose coupling",
+      "low cohesion, tight coupling",
+      "high cohesion, loose coupling"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which Java access modifier restricts a field to its declaring class in ordinary class-level access?",
+    "options": [
+      "private",
+      "abstract",
+      "static",
+      "public"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which practice helps maintain conceptual integrity across a team?",
+    "options": [
+      "Agree on consistent architectural conventions",
+      "Use unrelated conventions in every module",
+      "Avoid communication between developers",
+      "Remove architectural documentation"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What does information hiding aim to conceal?",
+    "options": [
+      "All requirements",
+      "Implementation decisions likely to change",
+      "Every class name",
+      "All public contracts"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What can model checking be applied to before implementation?",
+    "options": [
+      "A formal model of the system",
+      "Only user feedback",
+      "Only a source code comment",
+      "Only a deployed executable"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What does a model checker systematically explore?",
+    "options": [
+      "Only the source file names",
+      "Only the project budget",
+      "The states or behaviors of a formal model",
+      "Only user interface colors"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What does a counterexample returned by a model checker typically show?",
+    "options": [
+      "An execution or state sequence that violates a specified property",
+      "A user interface mockup",
+      "A list of source file names",
+      "A proof that all properties hold"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Two processes each hold a resource and wait indefinitely for the resource held by the other. What is this?",
+    "options": [
+      "Load balancing",
+      "Deadlock",
+      "Caching",
+      "Polymorphism"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which inheritance choice is poor design?",
+    "options": [
+      "Implementing a superclass contract",
+      "Specializing a valid superclass abstraction",
+      "Subclassing an unrelated class solely to reuse its methods",
+      "Overriding a method while preserving its contract"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "A class exposes a deposit operation but hides the balance field. Which design principle is illustrated?",
+    "options": [
+      "Generalization",
+      "Decomposition",
+      "Replication",
+      "Encapsulation"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Sam decided that the DeliveryDriver class was getting too complex, so she split it up, moving its behaviour into several related classes, like DeliveryCar and DeliveryOrder. She just demonstrated which important object-oriented design principle?",
+    "options": [
+      "generalization",
+      "abstraction",
+      "decomposition",
+      "encapsulation"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Sam realized that her DeliveryDriver class had some behaviour and attributes that could be shared by other classes, like BusDriver and TaxiDriver, so she made a class called Driver that these classes inherited behaviour from. Which object-oriented design principle did she use?",
+    "options": [
+      "encapsulation",
+      "generalization",
+      "decomposition",
+      "abstraction"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which Java keyword declares a subclass of an existing class?",
+    "options": [
+      "extends",
+      "inherits",
+      "instanceof",
+      "implements"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "How is an abstract operation conventionally shown in a UML class diagram?",
+    "options": [
+      "Its name starts with a plus sign only",
+      "Its name is always underlined",
+      "Its name is italicized or marked {abstract}",
+      "Its name is enclosed in a filled diamond"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "In a UML model, a chair exclusively owns its legs as parts with dependent lifetimes. Which relationship fits?",
+    "options": [
+      "Dependency",
+      "Composition",
+      "Realization",
+      "Generalization"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What does CRC stand for?",
+    "options": [
+      "Class, Relationship, Composition",
+      "Class, Responsibility, Collaborator",
+      "Component, Resource, Controller",
+      "Control, Request, Client"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What does a responsibility on a CRC card describe?",
+    "options": [
+      "The physical server location",
+      "The programming language version",
+      "What the class knows or does",
+      "The deployment artifact size"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which UML visibility symbol represents a public member?",
+    "options": [
+      "~",
+      "#",
+      "+",
+      "-"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "How can a team use CRC cards to validate a proposed design?",
+    "options": [
+      "Compile the cards into bytecode",
+      "Measure network latency from the cards",
+      "Walk through a scenario and assign interactions to classes",
+      "Replace all requirements with class names"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "You create an object that represents a user, storing important information about them such as their preferences. What kind of object is this?",
+    "options": [
+      "entity",
+      "control",
+      "boundary",
+      "client"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "In boundary-control-entity modeling, which object should coordinate a use case across boundary and entity objects?",
+    "options": [
+      "Deployment node",
+      "Entity object",
+      "Control object",
+      "Boundary object"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which responsibility belongs to an entity object representing a bank account?",
+    "options": [
+      "Configure the network",
+      "Render the login form",
+      "Maintain the account balance and enforce its invariants",
+      "Route HTTP requests"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which of these is an example of a quality tradeoff?",
+    "options": [
+      "Limiting features knowing that they can be added later",
+      "Not delivering key features so that deadlines can be met",
+      "Adding preferences that allow users to switch some features on and off",
+      "Adding security knowing it will reduce speed"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What is the term for reducing a class or object to its inputs and outputs in modelling?",
+    "options": [
+      "process thinking",
+      "pipe thinking",
+      "black box thinking",
+      "filter thinking"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which class most clearly needs decomposition?",
+    "options": [
+      "A class representing a single currency amount",
+      "A class representing a single address",
+      "A class representing a single date",
+      "A class handling billing, authentication, reporting and email delivery"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What does DRY encourage?",
+    "options": [
+      "Maintain a single authoritative representation of knowledge",
+      "Copy business rules into every module",
+      "Avoid all reusable functions",
+      "Use inheritance for every class"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "A Hiker can visit many Trails, and Trails exist independently. Which general UML relationship fits?",
+    "options": [
+      "Generalization",
+      "Association",
+      "Composition",
+      "Realization"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A team groups players who can exist independently and move to another team. Which whole-part relationship fits?",
+    "options": [
+      "Generalization",
+      "Shared aggregation",
+      "Realization",
+      "Composition"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which UML symbol denotes composition at the whole end?",
+    "options": [
+      "Hollow triangle",
+      "Hollow diamond",
+      "Dashed arrow",
+      "Filled diamond"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which situation indicates low cohesion?",
+    "options": [
+      "A class performs many unrelated responsibilities",
+      "A module groups closely related operations",
+      "A class has a focused purpose",
+      "A class implements one well-defined responsibility"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What is a likely consequence of tight coupling?",
+    "options": [
+      "Every module has high cohesion",
+      "Modules can always be replaced independently",
+      "Changes in one module frequently require changes in another",
+      "All interfaces become unnecessary"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "How can you apply the principle of Separation of Concerns in object-oriented programming?",
+    "options": [
+      "Separate data and actions (methods) into different classes.",
+      "Split developers into teams that each deal with different parts of the software.",
+      "Ensure classes are only concerned with their own data.",
+      "Separate objects or components according to their role in the software."
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which example violates Liskov Substitution?",
+    "options": [
+      "A subtype implements an abstract operation correctly",
+      "A subtype preserves the superclass contract",
+      "A subtype adds a compatible helper method",
+      "A subtype rejects valid inputs accepted by its supertype"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "For which of these situations would you use a sequence diagram?",
+    "options": [
+      "To show the relationship between classes.",
+      "To show all of the different processes of your program.",
+      "To show the different modes that your program can be in.",
+      "To show the collaborative behaviour of objects in your program."
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What is the purpose of model checking?",
+    "options": [
+      "Replace all software testing",
+      "Verify whether a formal model satisfies specified properties",
+      "Measure customer satisfaction",
+      "Generate interface mockups"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What defines an abstract data type?",
+    "options": [
+      "An uninitialized variable",
+      "Any type created by a developer",
+      "A class that must be abstract",
+      "A set of values and operations specified independently of implementation"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Read the following statements. Which of them are true? Project managers are stakeholders in the architecture End users are stakeholders in the architecture",
+    "options": [
+      "Only the first statement is true.",
+      "Only the second statement is true.",
+      "Neither statement is true",
+      "Both statements are true"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which UML diagram is particularly useful for representing static class structure in the logical view?",
+    "options": [
+      "Class diagram",
+      "Deployment diagram",
+      "Timing diagram",
+      "Activity diagram"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "You need to show how your software elements are mapped to hardware nodes and execution environments. Which view do you need?",
+    "options": [
+      "development view",
+      "process view",
+      "scenario",
+      "physical view"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What is the name for a physical result of the development process, such as an executable file?",
+    "options": [
+      "artifact",
+      "package",
+      "leaf",
+      "node"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which of these sets of keywords might be used on the lines in package diagrams?",
+    "options": [
+      "interface, export, load",
+      "deploy, merge, include",
+      "request, import, merge",
+      "merge, access, import"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which of these is NOT shown on an activity diagram?",
+    "options": [
+      "concurrency",
+      "activities",
+      "decisions",
+      "interfaces"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What does the component of ‘component diagram’ refer to?",
+    "options": [
+      "the basic parts of the software, which it could not run without.",
+      "an external part of the software system, like a library that must be imported.",
+      "an independent, encapsulated unit in the system.",
+      "a general name for a \"part\" of the software system. It could be a method, variable, class, object, or grouping of any of these."
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is the role of scenarios in the 4+1 view model?",
+    "options": [
+      "Define programming syntax",
+      "Replace all four views",
+      "List only hardware devices",
+      "Illustrate and validate architectural views through representative use cases"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which pair represents common performance measures?",
+    "options": [
+      "Latency and throughput",
+      "Cohesion and coupling",
+      "Usability and portability",
+      "Confidentiality and integrity"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Guidelines such as \"the system should be easy and intuitive to learn\", \"the system should minimize user errors,\" and \"the system should make it easy for users to complete tasks\" fall under which category of quality attribute?",
+    "options": [
+      "complexity",
+      "usability",
+      "intuitiveness",
+      "astonishment"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which practice helps detect departures from agreed architectural conventions?",
+    "options": [
+      "Avoiding team communication",
+      "Regular code reviews",
+      "Independent undocumented changes",
+      "Removing all interfaces"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Who are the three main groups of people involved in the architecture tradeoff analysis method?",
+    "options": [
+      "peers, outsiders, designers",
+      "evaluation team, outsiders, project team",
+      "clients, designers, stakeholders",
+      "evaluation team, project decision makers, architecture stakeholders"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "In ATAM, what is a risk?",
+    "options": [
+      "A deployed executable",
+      "A source code naming convention",
+      "A guaranteed successful scenario",
+      "An architectural decision that may prevent achievement of a quality attribute requirement"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What does Conway's Law suggest?",
+    "options": [
+      "Co-located teams always produce tightly coupled components",
+      "Software architecture determines processor speed",
+      "System designs tend to reflect organizational communication structures",
+      "Every team must use microservices"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which of these is NOT a typical advantage of developing a product line?",
+    "options": [
+      "greatly reduced up-front development",
+      "overall cost reduction",
+      "reducing time-to-market of later products",
+      "consistency over the product line"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "A feature is required by every product in a software product line. How is it classified?",
+    "options": [
+      "Optional variation",
+      "Runtime exception",
+      "Commonality",
+      "Product-specific feature"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which of these views show the functional design of the software, usually in the form of objects and the relationships between them?",
+    "options": [
+      "logical view",
+      "process view",
+      "development view",
+      "physical view"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which diagram can represent concurrent workflows in the process view?",
+    "options": [
+      "Class diagram",
+      "Package diagram",
+      "Deployment diagram",
+      "Activity diagram"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "To which view would the Package Diagram belong? Remember that a package diagram shows the packages that make up a software and how they are related.",
+    "options": [
+      "physical view",
+      "development view",
+      "logical view",
+      "process view"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which of these statements about Component Diagrams is true?",
+    "options": [
+      "They are useful for clarifying the artifacts that will be produced from development",
+      "They give a dynamic view of the system",
+      "They clarify dependency relationships",
+      "They do not show third-party libraries"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which UML element represents a computational resource in a deployment diagram?",
+    "options": [
+      "Use case",
+      "Node",
+      "Actor",
+      "Decision node"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which UML relationship shows an artifact deployed onto a node?",
+    "options": [
+      "Composition",
+      "Realization",
+      "Deployment",
+      "Generalization"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is a benefit of main-program-and-subroutine architecture?",
+    "options": [
+      "It requires an event broker",
+      "All procedures must be distributed",
+      "Reusable procedures can organize computational tasks",
+      "It eliminates control flow"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "In conventional layered architecture, which direction do service dependencies typically follow?",
+    "options": [
+      "Higher layers depend on lower layers",
+      "Lower layers always depend on higher layers",
+      "Every layer depends on every other layer",
+      "Layers cannot communicate"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What is a host in a client-server system?",
+    "options": [
+      "A computing device or environment running networked software",
+      "A design pattern",
+      "An HTTP status code",
+      "A UML activity"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Some programs allow users to record a sequence of inputs - for example keyboard and mouse inputs - to run later. What are these called?",
+    "options": [
+      "scripts",
+      "macros",
+      "user recorders",
+      "input listeners"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "In pipe-and-filter architecture, what connects filters?",
+    "options": [
+      "Inheritance links",
+      "CRC cards",
+      "Global constructors",
+      "Pipes carrying data"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What is the role of an event consumer?",
+    "options": [
+      "Compile all producers",
+      "Prevent event generation",
+      "Define every database table",
+      "Receive and process events"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "In MAPE-K, what does K represent?",
+    "options": [
+      "Kinematics",
+      "Kernel",
+      "Knowledge",
+      "Key exchange"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is a potential cost of distributing an application across multiple physical tiers?",
+    "options": [
+      "Additional network communication overhead",
+      "Removal of all interfaces",
+      "Elimination of network failures",
+      "Mandatory single-process execution"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which of these is NOT an example of Interpreter type architecture?",
+    "options": [
+      "Excel formulas",
+      "The kernel of an operating system",
+      "Java Virtual Machine",
+      "Scripting and Macros"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which quality attribute measures the proportion of time a system is operational?",
+    "options": [
+      "Usability",
+      "Modifiability",
+      "Availability",
+      "Interoperability"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which quality attribute concerns the ease of modifying software?",
+    "options": [
+      "Availability",
+      "Confidentiality",
+      "Modifiability",
+      "Throughput"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "General quality attributes like performance and security have more specific components like throughput and latency for performance. What are these called?",
+    "options": [
+      "architecturally significant requirements",
+      "attribute refinement",
+      "architecture specifications",
+      "sensitivity points"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which strategy is NOT part of delivering a high-quality system?",
+    "options": [
+      "Set rules for design and implementation",
+      "Treat all quality attributes as equally important",
+      "Involve all stakeholders in design",
+      "Adopt good documentation practices"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which element of a quality attribute scenario specifies the measurable success criterion?",
+    "options": [
+      "Response measure",
+      "Artifact",
+      "Source of stimulus",
+      "Environment"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "\"Maintenance Downtime\" is an attribute refinement of what quality attribute?",
+    "options": [
+      "Conceptual Integrity",
+      "Performance",
+      "Maintainability",
+      "Availability"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "In a software product line, what is a variation point?",
+    "options": [
+      "A mandatory identical feature",
+      "A place where products can differ in supported features or implementation",
+      "A compilation error",
+      "A deployment failure"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Mozilla Firefox and other browsers have ecosystems of add-ons for their browsers that add functionality, for example by blocking ads or providing tools for online shopping. What is this style of variation called?",
+    "options": [
+      "Reference Architecture",
+      "Extension",
+      "Replacement",
+      "Adaptation"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A banking overview is generated from current account balances on each request. What kind of content is it?",
+    "options": [
+      "Dynamic content",
+      "Fixed static content",
+      "A UML artifact",
+      "Compiled machine code"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which architecture places the presentation logic in a browser and application services on a remote host?",
+    "options": [
+      "Standalone batch processing",
+      "Pure shared-memory architecture",
+      "Client-server architecture",
+      "Single local procedure"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Consider the two statements. Choose the one correct option. JSON is a markup language 2. JSON can easily be converted into a JavaScript object",
+    "options": [
+      "Neither statement is correct",
+      "Both statements are correct",
+      "Only the second statement is correct",
+      "Only the first statement is correct"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which HTTP method requests response metadata without transferring the response content?",
+    "options": [
+      "PATCH",
+      "PUT",
+      "HEAD",
+      "POST"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which browser interface represents a web document as a tree of objects?",
+    "options": [
+      "WSDL",
+      "CORBA",
+      "UDDI",
+      "DOM"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What is the purpose of an interface definition in RPC?",
+    "options": [
+      "Render HTML pages",
+      "Specify remote operations and their parameter types",
+      "Store user passwords",
+      "Replace the network"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "The process of establishing a connection between the client stub and server stub is called…",
+    "options": [
+      "interfacing",
+      "binding",
+      "handshaking",
+      "marshalling"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which CORBA feature supports interoperability across programming languages?",
+    "options": [
+      "Language-independent interface definitions",
+      "A single operating system",
+      "Mandatory use of Java",
+      "Shared source files only"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which property allows a web service to be combined with other services?",
+    "options": [
+      "Tight coupling",
+      "Hardware dependence",
+      "Code duplication",
+      "Composability"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What does a server stub typically do after receiving an RPC request?",
+    "options": [
+      "Replace the network protocol",
+      "Unmarshal arguments and invoke the local procedure",
+      "Generate the client's source code",
+      "Render the client's interface"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What distinguishes a typical web service from a user-facing web application?",
+    "options": [
+      "A web service exposes an interface for software clients",
+      "A web service must have a graphical interface",
+      "A web application cannot use HTTP",
+      "A web service cannot return data"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which XML mechanism distinguishes names from different vocabularies in a service description?",
+    "options": [
+      "Namespaces",
+      "CSS classes",
+      "Java packages",
+      "HTTP cookies"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which pair names two SOAP binding styles?",
+    "options": [
+      "Client and server",
+      "GET and POST",
+      "HTML and CSS",
+      "RPC and document"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which interaction pattern involves a request followed by a corresponding reply?",
+    "options": [
+      "One-way notification",
+      "Request-response",
+      "Fire-and-forget",
+      "Broadcast without reply"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Your web browser has an add-on that is alerted when your favourite blog has a new post. Which messaging pattern is this?",
+    "options": [
+      "request-response",
+      "notification",
+      "solicit-response",
+      "one-way"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "An important part of a WSDL (Web Service Description Language) file is a section that describes how services are invoked. For example, this section includes the style of interaction (document or RPC), the transport protocol, and how messages are turned into XML. What is this section?",
+    "options": [
+      "interfaces",
+      "services",
+      "types",
+      "bindings"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which SOAP element is the root of a SOAP message?",
+    "options": [
+      "Header",
+      "Body",
+      "Fault",
+      "Envelope"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "How can a WSDL document reuse definitions from another WSDL namespace?",
+    "options": [
+      "Execute",
+      "Compile",
+      "Import",
+      "Delete"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is the main purpose of UDDI?",
+    "options": [
+      "Publish and discover service descriptions",
+      "Encrypt SOAP messages",
+      "Render browser interfaces",
+      "Execute business workflows"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which UDDI structure describes technical access information for a service?",
+    "options": [
+      "HTML document",
+      "SOAP envelope",
+      "businessEntity",
+      "bindingTemplate"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What does service binding establish?",
+    "options": [
+      "The information needed to invoke a service endpoint",
+      "The inheritance tree of all clients",
+      "The physical size of a server",
+      "The color of a user interface"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "WS-BPEL covers what aspect of web services?",
+    "options": [
+      "publishing",
+      "composition",
+      "encryption",
+      "security"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which WSDL 2.0 element groups endpoints for a service?",
+    "options": [
+      "operation",
+      "types",
+      "service",
+      "interface"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which HTTP method is defined as safe and used to retrieve a representation?",
+    "options": [
+      "POST",
+      "DELETE",
+      "PUT",
+      "GET"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which REST constraint requires each request to contain the information needed to understand it?",
+    "options": [
+      "Mandatory SOAP",
+      "Shared session state",
+      "Statelessness",
+      "Centralized object inheritance"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is content negotiation in HTTP?",
+    "options": [
+      "Changing the resource URI on every request",
+      "Selecting a representation based on client preferences and server capabilities",
+      "Encrypting every response",
+      "Creating a new database record"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which URI identifies student number 3 using a conventional plural resource collection?",
+    "options": [
+      "/getStudent?id=3",
+      "/deleteStudent/3",
+      "/students/create",
+      "/students/3"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which REST constraint permits intermediaries between clients and servers?",
+    "options": [
+      "Layered system",
+      "Mandatory remote objects",
+      "Single physical server",
+      "Shared client session state"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which HTTP method is intended for partial modification of a resource?",
+    "options": [
+      "HEAD",
+      "GET",
+      "OPTIONS",
+      "PATCH"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which approach allows an incompatible API change while retaining the old contract for existing clients?",
+    "options": [
+      "Disable existing clients",
+      "Introduce a new API version",
+      "Change all response fields without notice",
+      "Silently remove old endpoints"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which description best fits microservices architecture?",
+    "options": [
+      "An application organized into independently deployable services around capabilities",
+      "A single database table",
+      "A user interface with no services",
+      "A single executable with no internal modules"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Must microservices use the same programming language?",
+    "options": [
+      "Yes, always",
+      "No, services may use different languages",
+      "Only if they use HTTP",
+      "Only if they are replicated"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which advantage follows from independent microservice deployment?",
+    "options": [
+      "Testing is always simpler",
+      "All services must release together",
+      "All network failures disappear",
+      "A service can be released without redeploying the entire application when contracts remain compatible"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Where is the query parameter in /students?year=2 located?",
+    "options": [
+      "In the server's source code",
+      "In the response status line",
+      "In the URI query string",
+      "In a SOAP envelope"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which HTTP method replaces the state of a resource at a known target URI and may create it if absent?",
+    "options": [
+      "OPTIONS",
+      "HEAD",
+      "PUT",
+      "GET"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Marlon is creating a web page. It's a simple page, which has a list of his current projects, a short bio about himself, and some GIF images of some of those same projects that he uploaded to the server himself. What type of web page is this?",
+    "options": [
+      "static web page",
+      "dynamic web page",
+      "web app",
+      "web service"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What is the role of the browser in a typical web application?",
+    "options": [
+      "Always host the server database",
+      "Replace all network protocols",
+      "Compile the server operating system",
+      "Act as a client that presents the interface and exchanges requests with services"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which JSON syntax represents an array of two numbers?",
+    "options": [
+      "[1, 2]",
+      "{1, 2}",
+      "<1, 2>",
+      "(1, 2)"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "In HTTP/1.1, which line contains the request method, target and protocol version?",
+    "options": [
+      "Content-Type header",
+      "Response body",
+      "Request line",
+      "Status line"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "In HTTP/1.1, which line contains the response status code?",
+    "options": [
+      "Request line",
+      "Message body",
+      "Status line",
+      "Host header"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Where can JavaScript code be included in an HTML document?",
+    "options": [
+      "Only in a database table",
+      "Only in an image attribute",
+      "Only in a separate CSS file",
+      "Inside a script element"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What is the term for the action that converts the parameters into a standardized message on the client side?",
+    "options": [
+      "invocation",
+      "binding",
+      "marshalling",
+      "blocking"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which tool typically generates RPC stubs from an interface definition?",
+    "options": [
+      "CSS parser",
+      "Web browser",
+      "IDL compiler",
+      "Database index"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is the central CORBA mechanism that mediates object requests?",
+    "options": [
+      "HTML renderer",
+      "Object Request Broker",
+      "Event loop only",
+      "SQL optimizer"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which is a potential drawback of CORBA?",
+    "options": [
+      "It cannot define interfaces",
+      "It cannot support remote calls",
+      "It requires all clients to use the same language",
+      "Complex middleware configuration and implementation"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "In what format are SOAP messages represented?",
+    "options": [
+      "CSV",
+      "JSON",
+      "HTML",
+      "XML"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which SOAP element carries error information in a SOAP message?",
+    "options": [
+      "Header only",
+      "Binding",
+      "Namespace",
+      "Fault"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which SOAP transport statement is correct?",
+    "options": [
+      "SOAP cannot use HTTP",
+      "SOAP requires HTTP exclusively",
+      "SOAP requires CSS",
+      "SOAP can use transports other than HTTP"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which type of description will a service requester need to bind to a web service?",
+    "options": [
+      "WSDL",
+      "WS-Description",
+      "SOAP",
+      "UDDI"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "In WSDL 2.0, what does an interface describe?",
+    "options": [
+      "Abstract operations offered by a service",
+      "Database indexes",
+      "User interface colors",
+      "Physical processor specifications"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What does the types section of a WSDL 2.0 document define?",
+    "options": [
+      "Physical endpoint addresses",
+      "Transport protocol selection",
+      "Business workflow execution order",
+      "Data type definitions used by messages"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which UDDI structure groups information about a particular service offered by a business?",
+    "options": [
+      "SOAP Body",
+      "businessEntity",
+      "businessService",
+      "HTTP status line"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "In which section of a UDDI description will you find information like the category of business and service?",
+    "options": [
+      "white pages",
+      "blue pages",
+      "green pages",
+      "yellow pages"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which UDDI structure can reference a technical specification such as a WSDL description?",
+    "options": [
+      "businessEntity",
+      "tModel",
+      "HTML element",
+      "businessService"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What is service orchestration?",
+    "options": [
+      "Assigning every service the same IP address",
+      "Coordinating service interactions through a defined workflow",
+      "Replacing service contracts with source code",
+      "Rendering a static web page"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which WS-BPEL construct supports conditional execution of activities?",
+    "options": [
+      "HTTP GET",
+      "bindingTemplate",
+      "if",
+      "SOAP Header"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What does it mean that RESTful services are cacheable?",
+    "options": [
+      "the client can store a version of the server's response",
+      "the service logic can be stored on the client",
+      "the server can queue and prioritize requests",
+      "the server can store the state of the interaction"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which HTTP header describes the media type of a request body?",
+    "options": [
+      "User-Agent",
+      "Accept",
+      "Host",
+      "Content-Type"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which URI conventionally identifies the tires subcollection of car 2?",
+    "options": [
+      "/cars/tires/2/car",
+      "/cars/2/tires",
+      "/getCar",
+      "/cars/create"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What does HTTP status code 201 indicate?",
+    "options": [
+      "The server is unavailable",
+      "The request was unauthorized",
+      "A resource was created",
+      "The resource was not found"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which of these elements in the HTTP header of a request specifies the format of the response?",
+    "options": [
+      "Content-Type:",
+      "Host",
+      "Accept:",
+      "Content-Encoding:"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which distinction between REST and SOAP is accurate?",
+    "options": [
+      "REST requires SOAP envelopes",
+      "REST is an architectural style, while SOAP defines a messaging protocol",
+      "REST requires WSDL",
+      "SOAP is a programming language"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which HTTP status code indicates that the request content uses a media type unsupported by the server?",
+    "options": [
+      "204 No Content",
+      "201 Created",
+      "415 Unsupported Media Type",
+      "404 Not Found"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "A single microservice experiences much higher demand than others. What scaling approach is enabled by microservices?",
+    "options": [
+      "Replicate that service independently",
+      "Disable all other services",
+      "Replicate every service by necessity",
+      "Merge all services into one class"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Why can testing microservices be challenging?",
+    "options": [
+      "Every service is necessarily written in the same language",
+      "Unit tests cannot be used",
+      "Network communication is impossible",
+      "Interactions and failures across service boundaries must be tested"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "A navigation system represents a road using only its length, direction, and speed limit, ignoring its color and surrounding buildings. Which design principle is demonstrated?",
+    "options": [
+      "Inheritance",
+      "Abstraction",
+      "Coupling",
+      "Composition"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A Car class contains an Engine object instead of inheriting from Engine. Which design approach is used?",
+    "options": [
+      "Multiple inheritance",
+      "Method overriding",
+      "Object composition",
+      "Method overloading"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "A Java class contains two methods named calculate(), one accepting an integer and another accepting two integers. What is this called?",
+    "options": [
+      "Method overloading",
+      "Method overriding",
+      "Object aggregation",
+      "Interface inheritance"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "A subclass provides its own implementation of an inherited method with the same signature. What is this called?",
+    "options": [
+      "Method overloading",
+      "Object creation",
+      "Data abstraction",
+      "Method overriding"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which Java declaration defines a class that cannot be instantiated directly but can be extended?",
+    "options": [
+      "final class Vehicle",
+      "abstract class Vehicle",
+      "public class Vehicle",
+      "static class Vehicle"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A Customer class validates an email address before storing it. What is the main benefit of this approach?",
+    "options": [
+      "It eliminates the need for constructors",
+      "It increases inheritance depth",
+      "It helps maintain a valid object state",
+      "It makes all attributes publicly accessible"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which relationship is represented by the Java declaration class Manager extends Employee?",
+    "options": [
+      "Is-a relationship",
+      "Has-a relationship",
+      "Uses-a relationship",
+      "Part-of relationship"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "A Java class declares a method using the static keyword. How can this method normally be called?",
+    "options": [
+      "Only through a subclass",
+      "Only through an interface",
+      "Only after creating multiple objects",
+      "Through the class name without creating an instance"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What does the letter L in SOLID stand for?",
+    "options": [
+      "Loose Coupling Principle",
+      "Liskov Substitution Principle",
+      "Logical Separation Principle",
+      "Layered Architecture Principle"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A Report class generates reports, sends emails, and manages database connections. Which principle is most directly violated by combining these unrelated responsibilities?",
+    "options": [
+      "Open/Closed Principle",
+      "Liskov Substitution Principle",
+      "Single Responsibility Principle",
+      "Interface Segregation Principle"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "A payment system requires modification of an existing conditional statement every time a new payment type is introduced. Which principle is most directly violated?",
+    "options": [
+      "Open/Closed Principle",
+      "Single Responsibility Principle",
+      "Interface Segregation Principle",
+      "Liskov Substitution Principle"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "A base class guarantees that a withdrawal operation succeeds when sufficient funds are available. A subclass rejects all withdrawals. Which principle is violated?",
+    "options": [
+      "Dependency Inversion Principle",
+      "Open/Closed Principle",
+      "Single Responsibility Principle",
+      "Liskov Substitution Principle"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "A large interface is divided into several smaller interfaces according to client needs. Which principle motivates this change?",
+    "options": [
+      "Single Responsibility Principle",
+      "Interface Segregation Principle",
+      "Liskov Substitution Principle",
+      "Open/Closed Principle"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "An OrderService directly creates a specific EmailSender implementation. Which change would better support the Dependency Inversion Principle?",
+    "options": [
+      "Make EmailSender a global variable",
+      "Add more methods to OrderService",
+      "Make OrderService depend on a NotificationSender interface",
+      "Remove the notification functionality"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What does the Single Responsibility Principle consider a reason to change a module?",
+    "options": [
+      "A change in requirements associated with its responsibility",
+      "The number of objects created at runtime",
+      "The number of constructors in the module",
+      "The programming language used"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "According to the Dependency Inversion Principle, which statement about abstractions and implementation details is correct?",
+    "options": [
+      "Abstractions must depend on implementation details",
+      "Abstractions and details must always depend on each other",
+      "Implementation details must never implement interfaces",
+      "Implementation details should depend on abstractions"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "A developer adds a new export format by implementing an existing Exporter interface without modifying the export service. What benefit is demonstrated?",
+    "options": [
+      "Elimination of polymorphism",
+      "Extension of functionality with reduced changes to existing code",
+      "Increased dependency on concrete implementations",
+      "Removal of interface contracts"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which statement describes the relationship between SOLID principles and design patterns?",
+    "options": [
+      "SOLID principles replace all design patterns",
+      "Every design pattern automatically satisfies all SOLID principles",
+      "Design patterns can help implement SOLID principles",
+      "SOLID principles apply only to architectural diagrams"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which design pattern category includes Singleton, Factory Method, and Builder?",
+    "options": [
+      "Creational",
+      "Structural",
+      "Behavioral",
+      "Architectural"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which design pattern category includes Adapter, Decorator, and Composite?",
+    "options": [
+      "Creational",
+      "Structural",
+      "Behavioral",
+      "Computational"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which design pattern category includes Observer, Strategy, and State?",
+    "options": [
+      "Structural",
+      "Creational",
+      "Behavioral",
+      "Deployment"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "An application creates new objects by copying an existing configured object. Which pattern is used?",
+    "options": [
+      "Builder",
+      "Singleton",
+      "Facade",
+      "Prototype"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "A text editor saves the internal state of a document so that it can be restored later without exposing its implementation. Which pattern is appropriate?",
+    "options": [
+      "Memento",
+      "Adapter",
+      "Mediator",
+      "Bridge"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "A collection provides a way to access its elements sequentially without exposing its internal representation. Which pattern is used?",
+    "options": [
+      "Composite",
+      "Iterator",
+      "Factory Method",
+      "Proxy"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A graphics application separates Shape abstractions from rendering implementations so that both can evolve independently. Which pattern is appropriate?",
+    "options": [
+      "Observer",
+      "Singleton",
+      "Bridge",
+      "Command"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "A game creates thousands of trees that share the same texture and model data to reduce memory consumption. Which pattern is appropriate?",
+    "options": [
+      "Prototype",
+      "State",
+      "Mediator",
+      "Flyweight"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "A compiler needs to add new operations to different syntax tree node types without repeatedly modifying those node classes. Which pattern is appropriate?",
+    "options": [
+      "Visitor",
+      "Singleton",
+      "Builder",
+      "Proxy"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "An application represents grammar rules as objects to evaluate expressions in a small language. Which pattern is used?",
+    "options": [
+      "Adapter",
+      "Interpreter",
+      "Observer",
+      "Facade"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which Proxy variant checks whether a client has permission to access the real object?",
+    "options": [
+      "Virtual Proxy",
+      "Remote Proxy",
+      "Protection Proxy",
+      "Composite Proxy"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "In the Observer pattern, why should an observer be able to unsubscribe from a subject?",
+    "options": [
+      "To prevent the subject from creating objects",
+      "To convert the subject into a Singleton",
+      "To remove all subject methods",
+      "To stop receiving future notifications"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What is a potential disadvantage of using the Singleton pattern excessively?",
+    "options": [
+      "Global shared state can make dependencies harder to test",
+      "Objects cannot contain methods",
+      "Interfaces become unavailable",
+      "Every object requires multiple constructors"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "In the Command pattern, which participant performs the actual business operation requested by a command?",
+    "options": [
+      "Invoker",
+      "Receiver",
+      "Observer",
+      "Mediator"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "In the Builder pattern, what is the typical responsibility of the optional Director?",
+    "options": [
+      "To restrict the number of object instances",
+      "To notify clients about state changes",
+      "To coordinate the sequence of construction steps",
+      "To provide remote access to objects"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "A method contains hundreds of lines and performs several separate operations. Which code smell is present?",
+    "options": [
+      "Lazy Class",
+      "Long Method",
+      "Data Clumps",
+      "Dead Code"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "The same calculation is implemented in five different classes. Which code smell does this illustrate?",
+    "options": [
+      "Feature Envy",
+      "Large Class",
+      "Duplicated Code",
+      "Refused Bequest"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "A method accesses another object's data much more frequently than its own object's data. Which code smell is present?",
+    "options": [
+      "Feature Envy",
+      "Long Parameter List",
+      "Dead Code",
+      "Lazy Class"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Several methods repeatedly receive the same group of parameters: street, city, and postalCode. Which code smell is illustrated?",
+    "options": [
+      "Message Chains",
+      "Divergent Change",
+      "Large Class",
+      "Data Clumps"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "A single business requirement change forces a developer to modify many unrelated classes. Which code smell is present?",
+    "options": [
+      "Primitive Obsession",
+      "Shotgun Surgery",
+      "Long Method",
+      "Lazy Class"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A developer moves a meaningful block of code from a long method into a separate named method. Which refactoring technique is used?",
+    "options": [
+      "Inline Class",
+      "Remove Parameter",
+      "Extract Method",
+      "Replace Constructor"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What should remain unchanged during behavior-preserving refactoring?",
+    "options": [
+      "The externally observable behavior of the software",
+      "The number of classes",
+      "The names of all methods",
+      "The internal organization of the code"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which UML diagram represents interactions between external actors and system functionality?",
+    "options": [
+      "Deployment Diagram",
+      "Class Diagram",
+      "Use Case Diagram",
+      "Package Diagram"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "In a UML use case diagram, what does an actor represent?",
+    "options": [
+      "An internal class attribute",
+      "An external role interacting with the system",
+      "A database table",
+      "A physical processor"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "In a UML class diagram, what does the multiplicity 0..* indicate?",
+    "options": [
+      "Zero or more instances",
+      "Exactly one instance",
+      "At least one instance",
+      "Exactly zero instances"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "In a UML class diagram, what does the multiplicity 1..* indicate?",
+    "options": [
+      "Zero or one instance",
+      "Exactly one instance",
+      "Zero or more instances",
+      "One or more instances"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which UML visibility symbol represents a private attribute?",
+    "options": [
+      "+",
+      "-",
+      "#",
+      "~"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which UML visibility symbol represents a protected operation?",
+    "options": [
+      "+",
+      "-",
+      "#",
+      "~"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which UML notation represents generalization between classes?",
+    "options": [
+      "A solid line with a hollow triangular arrowhead",
+      "A solid line with a filled diamond",
+      "A dashed line with a filled diamond",
+      "A line with a circular endpoint"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which UML symbol represents shared aggregation at the whole end?",
+    "options": [
+      "Filled triangle",
+      "Filled circle",
+      "Filled diamond",
+      "Hollow diamond"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "What does a vertical dashed lifeline represent in a UML sequence diagram?",
+    "options": [
+      "A database connection",
+      "The existence of a participant over time",
+      "A class inheritance relationship",
+      "A deployment dependency"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which UML combined fragment represents alternative interaction paths based on conditions?",
+    "options": [
+      "loop",
+      "par",
+      "alt",
+      "ref"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which UML activity diagram node is commonly represented by a diamond and selects a path based on conditions?",
+    "options": [
+      "Decision node",
+      "Initial node",
+      "Fork node",
+      "Final node"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which UML diagram is most suitable for representing the transitions of an order between Pending, Paid, Shipped, and Delivered?",
+    "options": [
+      "Package Diagram",
+      "Deployment Diagram",
+      "Object Diagram",
+      "State Machine Diagram"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which of the following is a functional requirement?",
+    "options": [
+      "The system must respond within two seconds",
+      "The system must allow users to reset their passwords",
+      "The system must be available 99.9% of the time",
+      "The system must support secure communication"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which requirement is the most measurable?",
+    "options": [
+      "The application should be fast",
+      "The application should be user-friendly",
+      "The application must respond within two seconds for 95% of requests under the specified load",
+      "The application should have a modern design"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is the purpose of acceptance criteria associated with a user story?",
+    "options": [
+      "To define conditions that must be satisfied for the story to be accepted",
+      "To specify the names of all developers",
+      "To replace architectural documentation",
+      "To determine the programming language"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "During a CRC card exercise, a class has responsibilities that do not belong to its main purpose. What should the design team consider?",
+    "options": [
+      "Removing all collaborators",
+      "Adding unrelated responsibilities",
+      "Making every responsibility public",
+      "Redistributing responsibilities among more appropriate classes"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "A requirement changes after the architectural design has been created. Which practice helps identify the affected components?",
+    "options": [
+      "Code duplication",
+      "Requirements traceability",
+      "Random testing",
+      "Increasing inheritance depth"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A system maintains acceptable response times as the number of users increases by adding computing resources. Which quality attribute is demonstrated?",
+    "options": [
+      "Usability",
+      "Scalability",
+      "Portability",
+      "Testability"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A service continues operating when one of its servers fails. Which quality characteristic is demonstrated?",
+    "options": [
+      "Modifiability",
+      "Usability",
+      "Fault tolerance",
+      "Portability"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "An application can be moved from one operating system to another with minimal changes. Which quality attribute is demonstrated?",
+    "options": [
+      "Portability",
+      "Performance",
+      "Availability",
+      "Confidentiality"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Two independently developed systems exchange and correctly interpret information using a shared standard. Which quality attribute is demonstrated?",
+    "options": [
+      "Maintainability",
+      "Scalability",
+      "Reliability",
+      "Interoperability"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which quality attribute describes how easily software can be evaluated through testing?",
+    "options": [
+      "Availability",
+      "Testability",
+      "Usability",
+      "Portability"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "In ATAM, what is a sensitivity point?",
+    "options": [
+      "A component that must be removed",
+      "A requirement that cannot be measured",
+      "An architectural decision or property that significantly affects a quality attribute",
+      "A stakeholder who rejects the architecture"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is the purpose of a quality attribute utility tree in ATAM?",
+    "options": [
+      "To organize and prioritize quality attribute scenarios",
+      "To generate source code automatically",
+      "To represent class inheritance",
+      "To calculate the number of developers"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which architectural view focuses on concurrency, synchronization, and communication between running processes?",
+    "options": [
+      "Logical View",
+      "Physical View",
+      "Process View",
+      "Development View"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "Which architectural view is particularly useful to developers organizing source code into modules and subsystems?",
+    "options": [
+      "Physical View",
+      "Development View",
+      "Process View",
+      "Scenario View"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "What is the main benefit of documenting software architecture using multiple views?",
+    "options": [
+      "Different stakeholder concerns can be addressed separately",
+      "All diagrams become identical",
+      "Functional requirements become unnecessary",
+      "Implementation decisions are automatically generated"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which set correctly identifies the four primary views in Kruchten's 4+1 model?",
+    "options": [
+      "Functional, Security, Database, and Network",
+      "Logical, Testing, Interface, and Business",
+      "Physical, Data, Security, and Scenario",
+      "Logical, Process, Development, and Physical"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which HTTP method is intended to remove the association between a target resource and its current functionality?",
+    "options": [
+      "GET",
+      "POST",
+      "DELETE",
+      "HEAD"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What does it mean that an HTTP method is idempotent?",
+    "options": [
+      "Repeating the same request has the same intended effect on the server as performing it once",
+      "The method always returns the same response body",
+      "The method never changes server data",
+      "The method can only be executed once"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Which HTTP status code indicates that the requested resource was not found?",
+    "options": [
+      "200",
+      "404",
+      "201",
+      "500"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which HTTP status code indicates that a request lacks valid authentication credentials?",
+    "options": [
+      "403",
+      "400",
+      "204",
+      "401"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "A server successfully processes a DELETE request and returns no response content. Which HTTP status code is appropriate?",
+    "options": [
+      "301",
+      "404",
+      "204",
+      "500"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is the purpose of an ETag in HTTP?",
+    "options": [
+      "To identify a particular version of a resource representation for validation",
+      "To specify the client's programming language",
+      "To encrypt every HTTP request",
+      "To define the server's physical address"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "What is the main purpose of an API Gateway in a microservices architecture?",
+    "options": [
+      "To combine all services into a single source code file",
+      "To provide an entry point for client requests and route them to appropriate services",
+      "To eliminate all communication between services",
+      "To replace every service database"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "Which mechanism helps a microservice locate available instances of another service dynamically?",
+    "options": [
+      "Class inheritance",
+      "Method overloading",
+      "Service discovery",
+      "Code duplication"
+    ],
+    "answers": [
+      2
+    ]
+  },
+  {
+    "q": "What is the purpose of the Circuit Breaker pattern in a distributed system?",
+    "options": [
+      "To temporarily prevent repeated calls to a failing service",
+      "To permanently remove every unavailable service",
+      "To force all requests to execute synchronously",
+      "To combine independent services into one application"
+    ],
+    "answers": [
+      0
+    ]
+  },
+  {
+    "q": "Why might each microservice own and manage its own data?",
+    "options": [
+      "To guarantee that distributed transactions are always simple",
+      "To eliminate all data consistency concerns",
+      "To require all services to use the same database technology",
+      "To reduce direct dependencies on other services' data storage"
+    ],
+    "answers": [
+      3
+    ]
+  },
+  {
+    "q": "Which technique helps developers follow a single request as it travels through multiple microservices?",
+    "options": [
+      "Static inheritance",
+      "Distributed tracing",
+      "Method overriding",
+      "Data normalization"
+    ],
+    "answers": [
+      1
+    ]
+  },
+  {
+    "q": "A business transaction spans several microservices. Each service performs a local transaction, and compensating actions are used when necessary. Which pattern describes this approach?",
+    "options": [
+      "Singleton",
+      "Facade",
+      "Saga",
+      "Flyweight"
+    ],
+    "answers": [
+      2
+    ]
+  }
+];
+
+    const themes = ["purple", "ocean", "dark"];
+    let themeIdx = 0;
+
+    let state = {
+      deck: [],
+      index: 0,
+      correct: 0,
+      answered: false,
+      selected: []
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function initMenu() {
+      $("quizTitle").textContent = QUIZ_TITLE;
+      $("totalLabel").textContent = `${QUESTIONS.length} QUESTIONS`;
+
+      const select = $("countSelect");
+      select.innerHTML = "";
+      const presets = [QUESTIONS.length, 20, 50, 100, 150, 200].filter(n => n <= QUESTIONS.length);
+      const unique = [...new Set(presets)];
+      unique.forEach(n => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        select.appendChild(opt);
+      });
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      $("resumeBtn").classList.toggle("hidden", !saved);
+    }
+
+    function showScreen(name) {
+      $("menuScreen").classList.toggle("hidden", name !== "menu");
+      $("quizScreen").classList.toggle("hidden", name !== "quiz");
+      $("resultScreen").classList.toggle("hidden", name !== "result");
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function clearSave() {
+      localStorage.removeItem(STORAGE_KEY);
+      $("resumeBtn").classList.add("hidden");
+    }
+
+    function startQuiz() {
+      const count = Number($("countSelect").value) || QUESTIONS.length;
+      const doShuffleQ = $("shuffleQuestions").checked;
+      const doShuffleO = $("shuffleOptions").checked;
+
+      let pool = QUESTIONS.map(item => ({
+        q: item.q,
+        options: item.options.map((text, idx) => ({
+          text,
+          isCorrect: item.answers.includes(idx)
+        })),
+        multi: item.answers.length > 1
+      }));
+
+      if (doShuffleQ) pool = shuffle(pool);
+      pool = pool.slice(0, count);
+
+      if (doShuffleO) {
+        pool = pool.map(item => ({
+          ...item,
+          options: shuffle(item.options)
+        }));
+      }
+
+      state = { deck: pool, index: 0, correct: 0, answered: false, selected: [] };
+      saveState();
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const total = state.deck.length;
+      const item = state.deck[state.index];
+
+      $("statusText").textContent = `Вопрос ${state.index + 1} из ${total} · Верно: ${state.correct}`;
+      $("progressFill").style.width = `${(state.index / total) * 100}%`;
+      $("questionText").textContent = item.q;
+      $("hintText").textContent = item.multi ? "Выбери все правильные варианты" : "Выбери один вариант";
+
+      const box = $("optionsBox");
+      box.innerHTML = "";
+
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = `option color-${i % 4} ${item.multi ? "multi" : "single"}`;
+
+        const indicator = document.createElement("span");
+        indicator.className = "indicator";
+
+        const label = document.createElement("span");
+        label.textContent = opt.text;
+
+        btn.appendChild(indicator);
+        btn.appendChild(label);
+
+        if (state.selected.includes(i)) {
+          btn.classList.add("selected");
+        }
+
+        btn.addEventListener("click", () => {
+          if (state.answered) return;
+          if (item.multi) {
+            if (state.selected.includes(i)) {
+              state.selected = state.selected.filter(x => x !== i);
+            } else {
+              state.selected.push(i);
+            }
+            btn.classList.toggle("selected");
+            $("submitBtn").disabled = state.selected.length === 0;
+          } else {
+            state.selected = [i];
+            checkAnswer();
+          }
+        });
+
+        box.appendChild(btn);
+      });
+
+      $("feedbackText").classList.add("hidden");
+      $("nextBtn").classList.add("hidden");
+
+      if (item.multi) {
+        $("submitBtn").classList.remove("hidden");
+        $("submitBtn").disabled = state.selected.length === 0;
+      } else {
+        $("submitBtn").classList.add("hidden");
+      }
+
+      if (state.answered) {
+        applyRevealUI();
+      }
+    }
+
+    function checkAnswer() {
+      const item = state.deck[state.index];
+      const correctIndices = item.options
+        .map((o, idx) => (o.isCorrect ? idx : -1))
+        .filter(idx => idx !== -1);
+
+      const isRight =
+        state.selected.length === correctIndices.length &&
+        state.selected.every(idx => correctIndices.includes(idx));
+
+      if (isRight) state.correct++;
+      state.answered = true;
+      saveState();
+      applyRevealUI(isRight);
+    }
+
+    function applyRevealUI(forceIsRight) {
+      const item = state.deck[state.index];
+      const buttons = $("optionsBox").querySelectorAll(".option");
+
+      const correctIndices = item.options
+        .map((o, idx) => (o.isCorrect ? idx : -1))
+        .filter(idx => idx !== -1);
+
+      const isRight =
+        typeof forceIsRight === "boolean"
+          ? forceIsRight
+          : state.selected.length === correctIndices.length &&
+            state.selected.every(idx => correctIndices.includes(idx));
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        const isCorrect = item.options[idx].isCorrect;
+        const isSelected = state.selected.includes(idx);
+
+        if (isCorrect) {
+          btn.classList.add("correct");
+        } else if (isSelected) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      $("progressFill").style.width = `${((state.index + 1) / state.deck.length) * 100}%`;
+
+      const fb = $("feedbackText");
+      fb.classList.remove("hidden", "ok", "bad");
+      if (isRight) {
+        fb.textContent = "✓ Правильно!";
+        fb.classList.add("ok");
+      } else {
+        fb.textContent = "× Неправильно!";
+        fb.classList.add("bad");
+      }
+
+      $("submitBtn").classList.add("hidden");
+      $("nextBtn").classList.remove("hidden");
+      $("nextBtn").textContent = state.index + 1 >= state.deck.length ? "Показать результат" : "Далее";
+      $("statusText").textContent = `Вопрос ${state.index + 1} из ${state.deck.length} · Верно: ${state.correct}`;
+    }
+
+    function nextQuestion() {
+      if (state.index + 1 >= state.deck.length) {
+        const total = state.deck.length;
+        const pct = Math.round((state.correct / total) * 100);
+        $("resultScore").textContent = `Правильных ответов: ${state.correct} из ${total}`;
+        $("resultPercent").textContent = `Результат: ${pct}%`;
+        clearSave();
+        showScreen("result");
+        return;
+      }
+
+      state.index++;
+      state.answered = false;
+      state.selected = [];
+      saveState();
+      renderQuestion();
+    }
+
+    $("themeBtn").addEventListener("click", () => {
+      themeIdx = (themeIdx + 1) % themes.length;
+      document.body.setAttribute("data-theme", themes[themeIdx]);
+    });
+
+    $("startBtn").addEventListener("click", startQuiz);
+
+    $("resumeBtn").addEventListener("click", () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      state = JSON.parse(saved);
+      showScreen("quiz");
+      renderQuestion();
+    });
+
+    $("backToMenuBtn").addEventListener("click", () => {
+      initMenu();
+      showScreen("menu");
+    });
+
+    $("submitBtn").addEventListener("click", checkAnswer);
+    $("nextBtn").addEventListener("click", nextQuestion);
+
+    $("restartBtn").addEventListener("click", () => {
+      initMenu();
+      showScreen("menu");
+    });
+
+    initMenu();
+  </script>
+</body>
+</html>
